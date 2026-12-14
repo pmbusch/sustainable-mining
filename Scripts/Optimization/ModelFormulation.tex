@@ -1,0 +1,170 @@
+% Optimization Model Formulation
+% Copy equations into Word using a LaTeX equation editor (e.g., Word's built-in LaTeX input)
+
+% ============================================================================
+% SETS
+% ============================================================================
+
+\section*{Sets}
+
+\begin{align*}
+\mathcal{D} &: \text{Set of mineral deposits, indexed by } d \\
+\mathcal{T} &: \text{Set of time periods (years 2025--2050), indexed by } t \\
+\mathcal{M} &= \{\text{Cu, Ni, Co, Li}\} : \text{Set of minerals, indexed by } m \\
+\mathcal{B} &: \text{Set of water basins, indexed by } b \\
+\mathcal{I}(b) &: \text{Set of deposit indices located in basin } b \text{ or its upstream basins}
+\end{align*}
+
+% ============================================================================
+% DECISION VARIABLES
+% ============================================================================
+
+\section*{Decision Variables}
+
+\begin{align*}
+x_{d,t} &\geq 0 : \text{Ore extracted at deposit } d \text{ in year } t \text{ (kton)} \\
+y_{d,t} &\geq 0 : \text{Capacity expansion at deposit } d \text{ in year } t \text{ (kton)} \\
+w_{d,t} &\in \{0,1\} : \text{Mine opening decision (1 if deposit } d \text{ opens in year } t\text{)} \\
+z_{m,t} &\geq 0 : \text{Unmet demand (slack) for mineral } m \text{ in year } t \text{ (kton)}
+\end{align*}
+
+% ============================================================================
+% PARAMETERS
+% ============================================================================
+
+\section*{Parameters}
+
+\begin{align*}
+c^{\text{ext}}_{d,t} &: \text{Discounted extraction cost (\$/kton ore)} \\
+c^{\text{exp}}_{d,t} &: \text{Discounted capacity expansion cost (\$/kton)} \\
+c^{\text{open}}_{d,t} &: \text{Discounted mine opening cost (M\$)} \\
+c^{\text{slack}}_{m,t} &: \text{Penalty cost for unmet demand of mineral } m \\
+g_{m,d} &: \text{Grade of mineral } m \text{ at deposit } d \text{ (fraction)} \\
+r_{m,d} &: \text{Recovery rate of mineral } m \text{ at deposit } d \\
+R^{\text{ore}}_d &: \text{Total ore resources at deposit } d \text{ (kton)} \\
+R_{m,d} &: \text{Recoverable resources of mineral } m \text{ at deposit } d \text{ (kton)} \\
+D_{m,t} &: \text{Demand for mineral } m \text{ in year } t \text{ (kton)} \\
+\bar{P}_d &: \text{Maximum production rate at deposit } d \text{ (kton/yr)} \\
+P^0_d &: \text{Initial production capacity in 2025 (kton/yr)} \\
+\bar{Y}_d &: \text{Maximum annual ramp-up (kton/yr)} \\
+\omega_d &: \text{Water consumption per kton ore at deposit } d \text{ (Mm}^3\text{/kton)} \\
+\phi_{d,t} &: \text{Water footprint (CF} \times \omega_d\text{) at deposit } d \text{ in year } t \\
+A_{b,t} &: \text{Available water in basin } b \text{ at time } t \text{ (Mm}^3\text{)}
+\end{align*}
+
+% ============================================================================
+% OBJECTIVE FUNCTION
+% ============================================================================
+
+\section*{Objective Function}
+
+Minimize total discounted cost:
+
+\begin{equation}
+\min \quad \sum_{d \in \mathcal{D}} \sum_{t \in \mathcal{T}} \left[ c^{\text{ext}}_{d,t} \, x_{d,t} + c^{\text{exp}}_{d,t} \, y_{d,t} + c^{\text{open}}_{d,t} \, w_{d,t} \right] + \sum_{m \in \mathcal{M}} \sum_{t \in \mathcal{T}} c^{\text{slack}}_{m,t} \, z_{m,t}
+\end{equation}
+
+% ============================================================================
+% CONSTRAINTS
+% ============================================================================
+
+\section*{Constraints}
+
+\subsection*{C1: Demand Satisfaction}
+
+Cumulative production plus slack must meet cumulative demand for each mineral:
+
+\begin{equation}
+\sum_{d \in \mathcal{D}} x_{d,t} \, g_{m,d} \, r_{m,d} + z_{m,t} \geq D_{m,t} + z_{m,t-1} \quad \forall \, m \in \mathcal{M}, \; t \in \mathcal{T}
+\end{equation}
+
+where $z_{m,0} = 0$.
+
+\subsection*{C2: Capacity Constraint}
+
+Extraction cannot exceed installed capacity (initial plus cumulative expansion):
+
+\begin{equation}
+x_{d,t} \leq \sum_{\tau=1}^{t} y_{d,\tau} + P^0_d \quad \forall \, d \in \mathcal{D}, \; t \in \mathcal{T}
+\end{equation}
+
+\subsection*{C3: Resource Depletion}
+
+Total extraction cannot exceed available resources, both for total ore and per mineral:
+
+\begin{align}
+\sum_{t \in \mathcal{T}} x_{d,t} &\leq R^{\text{ore}}_d \quad \forall \, d \in \mathcal{D} \\
+\sum_{t \in \mathcal{T}} x_{d,t} \, g_{m,d} \, r_{m,d} &\leq R_{m,d} \quad \forall \, d \in \mathcal{D}, \; m \in \mathcal{M}
+\end{align}
+
+\subsection*{C4: Production Capacity Linked to Opening}
+
+Installed capacity is only available if the mine has been opened:
+
+\begin{equation}
+\sum_{\tau=1}^{t} y_{d,\tau} + P^0_d \leq \left( \sum_{\tau=1}^{t} w_{d,\tau} \right) \bar{P}_d \quad \forall \, d \in \mathcal{D}, \; t \in \mathcal{T}
+\end{equation}
+
+\subsection*{C5: Single Opening}
+
+Each mine can be opened at most once:
+
+\begin{equation}
+\sum_{t \in \mathcal{T}} w_{d,t} \leq 1 \quad \forall \, d \in \mathcal{D}
+\end{equation}
+
+\subsection*{C6: Ramp-Up Limit}
+
+Annual capacity expansion is bounded:
+
+\begin{equation}
+y_{d,t} \leq \bar{Y}_d \quad \forall \, d \in \mathcal{D}, \; t \in \mathcal{T}
+\end{equation}
+
+\subsection*{C7: Basin Water Availability}
+
+Total water consumption by all deposits in a basin (including upstream) cannot exceed available water:
+
+\begin{equation}
+\sum_{i \in \mathcal{I}(b)} \omega_i \, x_{i,t} \leq A_{b,t} \quad \forall \, b \in \mathcal{B}, \; t \in \mathcal{T}
+\end{equation}
+
+% ============================================================================
+% MULTI-OBJECTIVE / PARETO EXPLORATION
+% ============================================================================
+
+\section*{Pareto Exploration (Epsilon-Constraint)}
+
+After solving the base model to obtain optimal cost $Z^*$, the model is re-solved to minimize total water scarcity impact subject to a cost degradation budget $\varepsilon$:
+
+\begin{equation}
+\min \quad \sum_{d \in \mathcal{D}} \sum_{t \in \mathcal{T}} \phi_{d,t} \, x_{d,t}
+\end{equation}
+
+subject to all constraints C1--C7 and:
+
+\begin{equation}
+\sum_{d,t} \left[ c^{\text{ext}}_{d,t} \, x_{d,t} + c^{\text{exp}}_{d,t} \, y_{d,t} + c^{\text{open}}_{d,t} \, w_{d,t} \right] + \sum_{m,t} c^{\text{slack}}_{m,t} \, z_{m,t} \leq (1 + \varepsilon) \, Z^*
+\end{equation}
+
+This is solved for $\varepsilon \in \{0.005, 0.01, 0.02, \ldots, 0.15\}$ to trace the cost--water-impact Pareto frontier. Slack variables $z_{m,t}$ are fixed to their base-case values to prevent additional demand shortfalls.
+
+% ============================================================================
+% DISCOUNTING AND SALVAGE
+% ============================================================================
+
+\section*{Discounting}
+
+All costs are discounted at rate $\delta$ (default 7\%):
+
+\begin{equation}
+c_{d,t} = \frac{c_d}{(1+\delta)^{t-1}}
+\end{equation}
+
+Opening and expansion costs include a salvage credit based on remaining mine life relative to a reference life $L$ (default 15 years), with a non-recoverable fraction $\alpha$ (default 20\%):
+
+\begin{equation}
+c^{\text{open,net}}_{d,t} = c^{\text{open}}_{d,t} - (1-\alpha) \, c^{\text{open}}_{d,t} \, \frac{\max(0, \; L - (T_{\text{end}} - t))}{L}
+\end{equation}
+
+% End of formulation

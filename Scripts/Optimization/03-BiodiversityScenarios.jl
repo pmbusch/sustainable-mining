@@ -16,7 +16,9 @@ demandAll = DataFrame(CSV.File("Parameters/IEA_Demand.csv"))
 
 # Demand scenarios
 # unique_scenarios = unique(demandAll.Scenario)
-unique_scenarios = ["NZE"]
+# unique_scenarios = ["NZE"]
+unique_scenarios = ["APS","SPS"]
+
 
 # Biodiversity scenarios
 # FI: Fish index threshold
