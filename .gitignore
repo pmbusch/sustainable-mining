@@ -1,0 +1,42 @@
+# IDE / tooling
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.vscode/
+.positronignore
+.JuliaFormatter.toml
+air.toml
+Claude.md
+~$*
+
+# Scratch / debug artifacts
+test.png
+kmz_unzip/
+Outputs/
+
+# Proprietary data (S&P Global, licensed) - raw exports and direct derivatives.
+# See README.md "Data Availability" for how a licensed user regenerates these.
+Inputs/SP/
+Parameters/Deposit.csv
+Parameters/Deposits_Map.csv
+Parameters/Intermediate/*_SP.csv
+
+# Large external datasets - not distributed via GitHub.
+# See README.md "Data Availability" for download sources and sizes.
+Inputs/FW_FISH.zip
+Inputs/FW_FISH/
+Inputs/AWARE/Stochastic/
+Inputs/AWARE/WaterGap/
+Inputs/Aq40_Y2023D07M05.gdb/
+Inputs/WRI_CVS/
+
+# Regenerable intermediate/output data (recreated by re-running the pipeline)
+Parameters/WaterGAP/
+Parameters/AWARE_Stochastic_CFs/
+Parameters/FW_FISH/
+Parameters/old/
+Results/Optimization/
+
+Sherlock/
+Figures/Data_Figures/old/
