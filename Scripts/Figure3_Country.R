@@ -820,6 +820,19 @@ legend_caption <- tibble(
 )
 
 # -----------------------------------------------------------------------------
+# 5b. REGION COLOR LEGEND (panel c, top right) — placement hardcoded,
+#     evenly spaced in the transformed (pseudo-log) y space
+# -----------------------------------------------------------------------------
+
+legend_regions <- tibble(
+  Scenario2 = factor(scen_titles_v2[3], levels = scen_titles_v2),
+  # geographic order, west to east
+  Region = c("North America", "Latin America", "Europe", "Middle East & Africa", "Asia & Oceania", "World"),
+  x = ps_inv(0.20 * mx), # TUNE
+  y = ps_inv(seq(0.92, 0.50, length.out = length(region_colors_v2)) * my) # TUNE
+)
+
+# -----------------------------------------------------------------------------
 # 6. PLOT
 # -----------------------------------------------------------------------------
 
@@ -882,6 +895,13 @@ p_fig3_v2 <- ggplot(fig3, aes(x = delta_water, y = delta_profit)) +
             size = sz_lab7 / .pt, hjust = 1, colour = "black", inherit.aes = FALSE) +
   geom_text(data = legend_caption, aes(x = x, y = y, label = label),
             size = sz_lab7 / .pt, lineheight = 0.9, colour = "black",
+            inherit.aes = FALSE) +
+  # region color legend (panel c, top right)
+  geom_point(data = legend_regions, aes(x = x, y = y, fill = Region),
+             size = 2, shape = 21, color = "#231F20", stroke = 0.25,
+             inherit.aes = FALSE) +
+  geom_text(data = legend_regions, aes(x = x, y = y, label = Region, colour = Region),
+            size = sz_lab7 / .pt, hjust = 0, nudge_x = 0.15,
             inherit.aes = FALSE) +
   scale_y_continuous(
     trans = scales::pseudo_log_trans(base = 10),

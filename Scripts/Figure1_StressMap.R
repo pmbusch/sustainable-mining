@@ -222,8 +222,8 @@ p1 <- ggplot(deps) +
 p1
 
 # Insets now
-mk_inset <- function(xlim, ylim, tag, data_, letter) {
-  p1 +
+mk_inset <- function(xlim, ylim, tag, data_, letter, base_ = p1) {
+  base_ +
     geom_point(data=data_,aes(x = LONGITUDE, y = LATITUDE,size=resources,fill=Mineral),alpha = 0.7,  shape  = 21, colour = "black", stroke = 0.15) +
     coord_sf(xlim = xlim, ylim = ylim, expand = FALSE) +
     theme(
@@ -334,9 +334,121 @@ p_big /
 
 # fmt: skip
 ggsave("Figures/Figure1.png", ggplot2::last_plot(),units = 'cm', dpi = 1200, width = 8.7*3, height = 8.7*2)
-ggsave("Figures/Figure1.svg", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)
-group_svg_layers("Figures/Figure1.svg")
+# ggsave("Figures/Figure1.svg", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)
+# group_svg_layers("Figures/Figure1.svg")
 ggsave("Figures/Figure1.pdf", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)
+
+# SI FIGURE - AWARE CF BASE LAYER ------------
+
+# AWARE 2.0 CF classes and colors (estimated from the AWARE 2.0 publication legend), same alpha as Figure 1
+aware_breaks <- c(0.1, 0.5, 1, 10, 30, 60, 95, 100)
+aware_labels <- c("0.1–0.5", "0.5–1", "1–10", "10–30", "30–60", "60–95", "95–100")
+aware_colors <- paste0(c("#2C7BB6", "#7FBFAE", "#C6E8A5", "#FFFFBF", "#FDB863", "#E5543A", "#A50F15"), "99")
+names(aware_colors) <- aware_labels
+
+cf_map <- cf_map |>
+  mutate(aware_bin = cut(aware_cf, breaks = aware_breaks, labels = aware_labels, right = FALSE, include.lowest = TRUE))
+table(cf_map$aware_bin, useNA = "ifany")
+
+data_figSI_basin <- cf_map |> st_drop_geometry() |> dplyr::select(Basin_ID, aware_cf, aware_bin)
+write.csv(data_figSI_basin, "Figures/Data_Figures/FigSI_AWAREMap_Basin.csv", row.names = FALSE)
+
+p1_aware <- ggplot(deps) +
+  # base map
+  theme_minimal(8) +
+  geom_polygon(data = map1, mapping = aes(x = long, y = lat, group = group), col = 'gray', fill = "white") +
+  # AWARE CF map
+  geom_sf(data = cf_map, aes(fill = aware_bin), color = "grey30", linewidth = 0.05) +
+  scale_fill_manual(
+    name = "AWARE 2.0 characterization factor\n(m³ world-eq./m³)",
+    values = aware_colors,
+    drop = FALSE,
+    na.value = "white",
+    na.translate = FALSE,
+    guide = guide_legend(
+      direction = "horizontal",
+      nrow = 1,
+      title.position = "top",
+      title.hjust = 0.5,
+      label.position = "bottom",
+      order = 1
+    )
+  ) +
+  ggnewscale::new_scale_fill() +
+  # Deposits
+  scale_fill_manual(values = minerals_colors, guide = "none") +
+  coord_sf(xlim = c(-155, 165), ylim = c(-52, 70)) +
+  scale_y_continuous(breaks = NULL, name = "") +
+  scale_x_continuous(breaks = NULL, name = "") +
+  scale_size_continuous(
+    trans = "sqrt",
+    breaks = c(0.1, 1, 25, 100),
+    labels = c("0.1", "1", "25", "100"),
+    range = c(0.3, 3.5), # reduce size of painted points
+    guide = guide_legend(
+      direction = "horizontal",
+      nrow = 1,
+      byrow = TRUE,
+      title.position = "top",
+      title.hjust = 0.5,
+      order = 2
+    ),
+    name = "Resources (Mt)"
+  ) +
+  labs(title = "All minerals") +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = c(0.60, 0.09),
+    legend.background = element_blank(),
+    legend.text = element_text(size = 8),
+    legend.box.spacing = unit(0, "cm"),
+    legend.margin = margin(2, 12, 2, 2),
+    legend.spacing.y = unit(1.5, "mm"),
+    legend.box = "horizontal",
+    plot.margin = margin(1, 1, 1, 1),
+    plot.title = element_text(size = 10, hjust = 0.5, face = "bold"),
+    legend.key.height = unit(0.25, 'cm'),
+    legend.key.width = unit(0.8, 'cm'),
+    legend.key = element_blank(),
+    panel.border = element_rect(color = "black", fill = NA, linewidth = 0.6)
+  )
+p1_aware
+
+# fmt: skip
+p_copper_aware <- mk_inset(c(x[1,]$xmin, x[1,]$xmax), c(x[1,]$ymin,x[1,]$ymax), "Copper", filter(deps, Mineral == "Copper"),"b", base_ = p1_aware)
+# fmt: skip
+p_nickel_aware <- mk_inset(c(x[2,]$xmin, x[2,]$xmax), c(x[2,]$ymin,x[2,]$ymax), "Nickel", filter(deps, Mineral == "Nickel"),"e", base_ = p1_aware)
+# fmt: skip
+p_cobalt_aware <- mk_inset(c(x[3,]$xmin, x[3,]$xmax), c(x[3,]$ymin,x[3,]$ymax), "Cobalt", filter(deps, Mineral == "Cobalt"),"c", base_ = p1_aware)
+# fmt: skip
+p_lithium_aware <- mk_inset(c(x[4,]$xmin, x[4,]$xmax), c(x[4,]$ymin,x[4,]$ymax), "Lithium", filter(deps, Mineral == "Lithium"),"d", base_ = p1_aware)
+
+p_big_aware <- p1_aware +
+  geom_point(data=filter(deps,PRIMARY_COMMODITY==Mineral),aes(x = LONGITUDE, y = LATITUDE,size=resources,fill=Mineral),alpha = 0.7,  shape  = 21, colour = "black", stroke = 0.15) +
+  geom_sf(data = boxes_sf, fill = NA, aes(color = Mineral), linewidth = 0.5, alpha = 0.7) +
+  geom_text(data = filter(boxes_sf,Mineral!="Lithium"),fontface = "bold", size = 10 * 5 / 14 * 0.8,
+            aes(x = xmin, y = ymin, label = Mineral,color=Mineral),
+            hjust = 0, vjust = 1.5) +
+  geom_text(data = filter(boxes_sf,Mineral=="Lithium"),fontface = "bold", size = 10 * 5 / 14 * 0.8,
+            aes(x = xmax, y = ymax, label = Mineral,color=Mineral),
+            hjust = 1, vjust = -0.5) +
+  # fmt: skip
+  annotate("text",x = -Inf, y = -Inf,label = "a",hjust = -0.5, vjust = -0.5,fontface = "bold",size = 5,colour = "black") +
+  scale_color_manual(values = minerals_colors, guide = "none") +
+  coord_sf(xlim = c(-155, 165), ylim = c(-52, 70))
+
+p_big_aware /
+  wrap_plots(list(p_copper_aware, p_cobalt_aware, p_lithium_aware, p_nickel_aware), nrow = 1) +
+  plot_layout(heights = c(0.61, 0.39)) &
+  theme(
+    plot.background = element_rect(fill = "transparent", color = NA),
+    panel.background = element_rect(fill = "transparent", color = NA)
+  )
+
+# fmt: skip
+ggsave("Figures/SI/FigSI_AWAREMap.png", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)
+# ggsave("Figures/SI/FigSI_AWAREMap.svg", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)
+# group_svg_layers("Figures/SI/FigSI_AWAREMap.svg")
 
 # Uncomment for Fish figure (SI)
 # ggsave("Figures/ExtData-Figures/ExtFig_Fish.png", ggplot2::last_plot(), units = 'cm', dpi = 1200, width = 8.7 * 3, height = 8.7 * 2)

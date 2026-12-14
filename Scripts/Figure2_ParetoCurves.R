@@ -627,9 +627,9 @@ p_b <- ggplot(data_fig_b, aes(y = Row, x = Share, fill = Mineral)) +
   scale_x_continuous(labels = scales::percent, limits = c(0, 1), expand = c(0, 0)) +
   scale_y_discrete(
     limits = y_levels_b,
-    labels = c("Cost" = "Cost", "Water stress" = "Water stress", "Demand" = "Demand", "Header" = "")
+    labels = c("Cost" = "Extraction costs", "Water stress" = "Water stress", "Demand" = "Mineral demand", "Header" = "")
   ) +
-  labs(title = "Share of total", x = NULL, y = NULL) +
+  labs(title = "Share of total (2025-2050)", x = NULL, y = NULL) +
   theme_pb_large() +
   theme(
     legend.position = "none",
@@ -759,7 +759,7 @@ p_a_fig <- p_a + annotate("text", x = Inf, y = Inf, label = "a", hjust = 1.8, vj
   theme(plot.margin = margin(0.1, 0.1, 0, 0.1, "cm"))
 # fmt: skip
 p_b_fig <- p_b + annotate("text", x = -Inf, y = Inf, label = "b", hjust = -1, vjust = 1.8, fontface = "bold", size = 14 * 5 / 14 * 0.8, colour = "black") +
-  theme(plot.margin = margin(0.1, 0.1, 0, 0.1, "cm"))
+  theme(plot.margin = margin(0.1, 0.1, 0, 0.6, "cm"))
 
 fig2 <- p_a_fig /
   p_b_fig /
