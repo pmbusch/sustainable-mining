@@ -34,7 +34,8 @@ Inputs/WRI_CVS/
 # Regenerable intermediate/output data (recreated by re-running the pipeline)
 Parameters/WaterGAP/
 Parameters/AWARE_Stochastic_CFs/
-Parameters/FW_FISH/
+Parameters/FW_FISH/*
+!Parameters/FW_FISH/FW_FISH_Basin_FishIndex_Global.csv
 Parameters/old/
 Results/Optimization/
 
